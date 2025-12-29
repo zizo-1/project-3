@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>شهادة تقدير</title>
+    <style>
+        body { background: #f0f0f0; display: flex; flex-direction: column; align-items: center; min-height: 100vh; margin: 0; font-family: serif; }
+        .cert { width: 800px; height: 550px; background: white; border: 15px solid #0d6efd; padding: 40px; text-align: center; position: relative; box-shadow: 0 0 20px rgba(0,0,0,0.2); margin-top: 20px; }
+        .cert h1 { color: #0d6efd; font-size: 50px; }
+        .name { font-size: 35px; border-bottom: 2px solid #333; margin: 20px 0; display: inline-block; padding: 0 20px; }
+        @media print { .no-print { display: none; } }
+    </style>
+</head>
+<body>
+    <button class="no-print" onclick="window.print()" style="margin: 20px; padding: 10px 20px; background: green; color: white; border: none; cursor: pointer;">طباعة الشهادة (PDF)</button>
+    <div class="cert">
+        <h1>شهادة تقدير</h1>
+        <p style="font-size: 20px;">تمنح مدرسة WE هذه الشهادة للطالب:</p>
+        <div class="name" id="winnerName">...</div>
+        <p style="font-size: 20px;">لفوزه بالمركز الأول في بطولة:</p>
+        <h2 id="tournamentName" style="color: #0d6efd;">...</h2>
+        <p style="margin-top: 50px;">إدارة المدرسة</p>
+    </div>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+    <script src="js/firebase-config.js"></script>
+    <script>
+        const id = new URLSearchParams(window.location.search).get('id');
+        db.ref('competitions/' + id).once('value', snap => {
+            document.getElementById('winnerName').innerText = snap.val().finalWinner;
+            document.getElementById('tournamentName').innerText = snap.val().title;
+        });
+    </script>
+</body>
+</html>

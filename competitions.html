@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المسابقات</title>
+    <style>
+        body { background: #000; color: white; font-family: sans-serif; margin: 0; padding: 0; }
+        .navbar { background: #00001ae6; padding: 15px; border-bottom: 2px solid #0d6efd; display: flex; justify-content: space-between; align-items: center; }
+        .container { padding: 15px; max-width: 800px; margin: auto; }
+        .comp-card { background: #00001ae6; padding: 20px; border-radius: 12px; border: 1px solid #333; margin-bottom: 20px; }
+        .match-row { display: flex; justify-content: space-between; border-bottom: 1px solid #222; padding: 8px 0; font-size: 0.9rem; }
+        .score-badge { background: #00001ae6; padding: 2px 8px; border-radius: 4px; font-weight: bold; }
+        .btn-join { background: #00001ae6; color: white; border: none; padding: 12px; width: 100%; border-radius: 6px; cursor: pointer; margin-top: 10px; font-weight: bold; }
+        .cert-btn { display: block; text-align: center; background: #198754; color: white; padding: 12px; margin-top: 15px; border-radius: 8px; text-decoration: none; font-weight: bold; border: 2px solid white; }
+        
+        .navbar img{
+            width:80px;
+            border-radius: 50%;
+            
+        }
+    </style>
+</head>
+<body>
+    
+        
+    
+    <nav class="navbar">
+        <img src="logo-we.jpeg" alt="">
+        <span id="welcome">...</span>
+        <a href="index.html" style="color:red; text-decoration:none;">خروج</a>
+    </nav>
+    <div class="container">
+        <h2 style="text-align:center; color:#0d6efd;">🏆 البطولات والنتائج</h2>
+        <div id="studentCompList"></div>
+    </div>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+    <script src="js/firebase-config.js"></script>
+    <script src="js/student.js"></script>
+</body>
+</html>

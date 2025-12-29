@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة المشرف - نظام التصفيات</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css">
+    
+    <style>
+        body { background-color: #f4f7f6; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .navbar { background-color: #2c3e50 !important; }
+        .card { border-radius: 15px; border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .winner-name { color: #198754; font-weight: bold; background: #e8f5e9; padding: 5px 10px; border-radius: 5px; }
+        .final-winner-row { background-color: #1a1a1a !important; color: #ffc107 !important; font-size: 1.5rem; border: 2px solid #ffc107; }
+        .bracket-container { background: white; padding: 20px; border-radius: 10px; border: 1px solid #dee2e6; }
+        .table-success { background-color: #d1e7dd !important; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-dark mb-4 px-3 shadow">
+        <span class="navbar-brand">🏆 إدارة نظام التصفيات (Admin)</span>
+        <a href="index.html" class="btn btn-outline-light btn-sm">تسجيل خروج</a>
+    </nav>
+
+    <div class="container">
+        <div class="row">
+            <div class="col-md-4 mb-4">
+                <div class="card p-4 sticky-top" style="top: 20px;">
+                    <h5 class="text-primary fw-bold mb-3">نشر بطولة جديدة</h5>
+                    <form id="addCompForm">
+                        <input type="text" id="compTitle" class="form-control mb-2" placeholder="اسم البطولة" required>
+                        <textarea id="compDesc" class="form-control mb-2" placeholder="وصف وتفاصيل البطولة"></textarea>
+                        <div class="row g-2 mb-3">
+                            <div class="col-7"><input type="date" id="compDate" class="form-control" required></div>
+                            <div class="col-5"><input type="number" id="maxParticipants" class="form-control" placeholder="العدد" required></div>
+                        </div>
+                        <button type="submit" class="btn btn-success w-100 fw-bold">نشر الآن</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-md-8">
+                <div id="competitionsList" class="row">
+                    </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="participantsModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title" id="modalTitle">إدارة البطولة</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="d-flex flex-wrap gap-2 mb-4">
+                        <button class="btn btn-dark" onclick="generateMatches()">🎲 توليد قرعة البداية</button>
+                        <button class="btn btn-success" onclick="generateNextRound()">🏆 تصعيد الفائزين</button>
+                        <button class="btn btn-outline-primary" onclick="showSection('list')">قائمة الأسماء</button>
+                        <button class="btn btn-outline-primary" onclick="showSection('bracket')">جدول التصفيات</button>
+                    </div>
+
+                    <div id="listSection">
+                        <table class="table table-hover border text-center">
+                            <thead class="table-light">
+                                <tr><th>الاسم</th><th>رقم الجلوس</th><th>الإيميل</th></tr>
+                            </thead>
+                            <tbody id="participantsTableBody"></tbody>
+                        </table>
+                    </div>
+
+                    <div id="bracketSection" class="d-none text-center">
+                        <div class="bracket-container shadow-sm">
+                            <h4 class="mb-3">مباريات الدور الحالي</h4>
+                            <table class="table table-bordered align-middle">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>الدور</th><th>الطرف الأول</th><th>النتيجة</th>
+                                        <th>الطرف الثاني</th><th>النتيجة</th><th>المتأهل</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="bracketTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // إعدادات Firebase الخاصة بك
+        const firebaseConfig = {
+            apiKey: "AIzaSyBxBFMJ6cAxJPaQh7s94qo9CQ270oH7Ydk",
+            authDomain: "tournamentsystem-6aa62.firebaseapp.com",
+            databaseURL: "https://tournamentsystem-6aa62-default-rtdb.firebaseio.com",
+            projectId: "tournamentsystem-6aa62",
+            storageBucket: "tournamentsystem-6aa62.firebasestorage.app",
+            messagingSenderId: "369520501636",
+            appId: "1:369520501636:web:1a8cb21a079d2434b9f3d1"
+        };
+
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        let competitions = [];
+        const pModal = new bootstrap.Modal(document.getElementById('participantsModal'));
+        let currentCompId = null;
+
+        // جلب البيانات لحظياً
+        db.ref('competitions').on('value', (snapshot) => {
+            const data = snapshot.val();
+            competitions = [];
+            for (let id in data) {
+                competitions.push({ id: id, ...data[id] });
+            }
+            displayCompetitions();
+        });
+
+        function displayCompetitions() {
+            const list = document.getElementById('competitionsList');
+            list.innerHTML = '';
+            competitions.forEach((comp) => {
+                const pCount = comp.participants ? Object.keys(comp.participants).length : 0;
+                list.innerHTML += `
+                    <div class="col-md-6 mb-3">
+                        <div class="card shadow-sm h-100 p-3 border-start border-primary border-5">
+                            <h6 class="fw-bold text-primary">${comp.title}</h6>
+                            <p class="small text-muted mb-2">${comp.desc}</p>
+                            <p class="small mb-3">👥 المشتركين: ${pCount} / ${comp.max}</p>
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-primary btn-sm w-100" onclick="viewCompDetails('${comp.id}')">إدارة</button>
+                                <button class="btn btn-danger btn-sm" onclick="deleteComp('${comp.id}')">حذف</button>
+                            </div>
+                        </div>
+                    </div>`;
+            });
+        }
+
+        // إضافة بطولة
+        document.getElementById('addCompForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const newComp = {
+                title: document.getElementById('compTitle').value,
+                desc: document.getElementById('compDesc').value,
+                date: document.getElementById('compDate').value,
+                max: parseInt(document.getElementById('maxParticipants').value),
+                status: 'open'
+            };
+            db.ref('competitions').push(newComp);
+            this.reset();
+        });
+
+        window.viewCompDetails = function(id) {
+            currentCompId = id;
+            const comp = competitions.find(c => c.id === id);
+            document.getElementById('modalTitle').innerText = "إدارة بطولة: " + comp.title;
+            const tbody = document.getElementById('participantsTableBody');
+            tbody.innerHTML = '';
+            if (comp.participants) {
+                Object.values(comp.participants).forEach(p => {
+                    tbody.innerHTML += `<tr><td>${p.name}</td><td>${p.idNumber}</td><td>${p.email}</td></tr>`;
+                });
+            } else {
+                tbody.innerHTML = '<tr><td colspan="3">لا يوجد مشتركين حالياً</td></tr>';
+            }
+            showSection('list');
+            pModal.show();
+        };
+
+        window.deleteComp = function(id) {
+            if(confirm("هل تريد حذف هذه البطولة نهائياً؟")) db.ref('competitions/' + id).remove();
+        };
+
+        window.showSection = function(type) {
+            document.getElementById('listSection').classList.toggle('d-none', type !== 'list');
+            document.getElementById('bracketSection').classList.toggle('d-none', type !== 'bracket');
+        };
+
+        // نظام التصفيات
+        window.generateMatches = function() {
+            const comp = competitions.find(c => c.id === currentCompId);
+            if (!comp.participants) return alert("المسابقة فارغة!");
+            let players = Object.values(comp.participants);
+            players.sort(() => Math.random() - 0.5);
+            renderBracketTable(players, "الدور الأول");
+        };
+
+        function renderBracketTable(list, roundName) {
+            const tbody = document.getElementById('bracketTableBody');
+            tbody.innerHTML = '';
+            for (let i = 0; i < list.length; i += 2) {
+                let p1 = list[i], p2 = list[i+1];
+                if (p2) {
+                    tbody.innerHTML += `<tr><td>${roundName}</td><td>${p1.name}</td><td><input type="text" class="form-control form-control-sm text-center" placeholder="فوز" oninput="processWinner(this, '${p1.name}')"></td><td>${p2.name}</td><td><input type="text" class="form-control form-control-sm text-center" placeholder="فوز" oninput="processWinner(this, '${p2.name}')"></td><td class="winner-name">-</td></tr>`;
+                } else {
+                    tbody.innerHTML += `<tr class="table-warning"><td>${roundName}</td><td>${p1.name}</td><td colspan="3">صعود تلقائي</td><td class="winner-name">${p1.name}</td></tr>`;
+                }
+            }
+            showSection('bracket');
+        }
+
+        window.processWinner = function(input, name) {
+            const row = input.closest('tr');
+            const winnerCell = row.querySelector('.winner-name');
+            if (input.value === "فوز") { winnerCell.innerText = name; row.classList.add('table-success'); }
+            else { winnerCell.innerText = "-"; row.classList.remove('table-success'); }
+        };
+
+        window.generateNextRound = function() {
+            const winnerCells = document.querySelectorAll('.winner-name');
+            let winners = [];
+            winnerCells.forEach(cell => {
+                const name = cell.innerText.trim();
+                if (name !== "-" && name !== "") winners.push({ name: name });
+            });
+            if (winners.length === 1) {
+                document.getElementById('bracketTableBody').innerHTML = `<tr class="final-winner-row"><td colspan="5">🏆 الفائز النهائي بالبطولة هو 🏆</td><td>${winners[0].name}</td></tr>`;
+                return;
+            }
+            renderBracketTable(winners, "دور جديد");
+        };
+    </script>
+</body>
+</html>

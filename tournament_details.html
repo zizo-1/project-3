@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة القرعة</title>
+    <style>
+        body { background: #000; color: white; font-family: sans-serif; padding: 15px; }
+        .section { background: #00001ae6; padding: 15px; border-radius: 10px; margin-bottom: 20px; border: 1px solid #00022d; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; min-width: 400px; }
+        th, td { border: 1px solid #00022d; padding: 10px; text-align: center; font-size: 14px; }
+        th { background: #0d6efd; }
+        .score-input { width: 40px; background: #00022d; color: white; border: 1px solid #00022d; text-align: center; }
+        .a{
+            color: aliceblue;
+            text-decoration: none;
+            background-color: #00022d;
+            padding: 7px;
+        }
+        nav{
+            margin-top: 0;
+            align-self: stretch;
+            position: absolute;
+            top: 0;
+            left: 0;
+            flex: none;
+        }
+        nav img{
+            width:80px;
+            border-radius: 50%;
+            
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <img src="logo-we.jpeg" alt="">
+    </nav>
+    <a href="admin_dashboard.html" class="a" >← عودة</a>
+    <h2 id="compName">...</h2>
+    <div class="section">
+        <h3>المشتركون</h3>
+        <table id="partsTable"></table>
+        <button onclick="generateBracket()" style="margin-top:15px; padding:10px; background:#ffc107; border:none; border-radius:5px; cursor:pointer; font-weight:bold;">🎲 إنشاء القرعة</button>
+    </div>
+    <div class="section">
+        <h3>النتائج</h3>
+        <table>
+            <thead><tr><th>اللاعب 1</th><th>S1</th><th>S2</th><th>اللاعب 2</th><th>المتأهل</th></tr></thead>
+            <tbody id="bracketTable"></tbody>
+        </table>
+    </div>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+    <script src="js/firebase-config.js"></script>
+    <script src="js/details.js"></script>
+</body>
+</html>

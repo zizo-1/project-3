@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>المسابقات المتاحة</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css">
+    <style>
+        body { background-color: #f8f9fa; }
+        .card { border-radius: 15px; border: none; box-shadow: 0 4px 8px rgba(0,0,0,0.05); transition: 0.3s; }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 8px 16px rgba(0,0,0,0.1); }
+        .nav-student { background: #0d6efd; color: white; padding: 15px; }
+    </style>
+</head>
+<body>
+
+    <nav class="nav-student d-flex justify-content-between align-items-center shadow">
+        <h5 id="welcome" class="m-0">أهلاً بك</h5>
+        <a href="index.html" class="btn btn-light btn-sm fw-bold">تسجيل خروج</a>
+    </nav>
+
+    <div class="container mt-5">
+        <h3 class="text-center fw-bold mb-4">🏆 البطولات والمسابقات النشطة</h3>
+        <div id="studentCompList" class="row">
+            </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyBxBFMJ6cAxJPaQh7s94qo9CQ270oH7Ydk",
+            authDomain: "tournamentsystem-6aa62.firebaseapp.com",
+            databaseURL: "https://tournamentsystem-6aa62-default-rtdb.firebaseio.com",
+            projectId: "tournamentsystem-6aa62",
+            storageBucket: "tournamentsystem-6aa62.firebasestorage.app",
+            messagingSenderId: "369520501636",
+            appId: "1:369520501636:web:1a8cb21a079d2434b9f3d1"
+        };
+
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        // جلب بيانات المستخدم من localStorage
+        const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+        if (!currentUser) window.location.href = 'index.html';
+        document.getElementById('welcome').innerText = "أهلاً بك يا " + currentUser.name;
+
+        db.ref('competitions').on('value', (snapshot) => {
+            const data = snapshot.val();
+            const list = document.getElementById('studentCompList');
+            list.innerHTML = '';
+            
+            for (let id in data) {
+                const comp = data[id];
+                const participants = comp.participants ? Object.values(comp.participants) : [];
+                const isJoined = participants.some(p => p.email === currentUser.email);
+                const isFull = participants.length >= comp.max;
+
+                list.innerHTML += `
+                    <div class="col-md-4 mb-4">
+                        <div class="card p-4">
+                            <h5 class="fw-bold text-dark">${comp.title}</h5>
+                            <p class="text-muted small">${comp.desc}</p>
+                            <hr>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="badge bg-info text-dark">المقاعد: ${participants.length} / ${comp.max}</span>
+                                <button class="btn ${isJoined ? 'btn-secondary' : 'btn-primary'} btn-sm" 
+                                    ${isJoined || isFull ? 'disabled' : ''} 
+                                    onclick="joinComp('${id}')">
+                                    ${isJoined ? 'تم اشتراكك' : isFull ? 'مكتملة' : 'اشترك الآن'}
+                                </button>
+                            </div>
+                        </div>
+                    </div>`;
+            }
+        });
+
+        window.joinComp = function(id) {
+            db.ref('competitions/' + id + '/participants').push(currentUser)
+            .then(() => alert("🎉 تهانينا! تم تسجيل اشتراكك بنجاح."));
+        };
+    </script>
+</body>
+</html>

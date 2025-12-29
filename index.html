@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>دخول نظام البطولات</title>
+    <link rel="stylesheet" href="css/style.css">
+    
+</head>
+<body>
+    <nav class="navbar">
+        <img src="logo-we.jpeg" alt="">
+    </nav>
+    <div class="login-box">
+        <h2 style="text-align:center; ">تسجيل الدخول</h2>
+        <form id="registrationForm">
+            <input type="text" id="userName" placeholder="الاسم بالكامل" required>
+            <input type="number" id="userIDNumber" placeholder="رقم الجلوس" required>
+            <input type="email" id="userEmail" placeholder="البريد الإلكتروني" required>
+            <select id="userRole">
+                <option value="student">طالب</option>
+                <option value="admin">مشرف</option>
+            </select>
+            <button type="submit">دخول النظام</button>
+        </form>
+    </div>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+    <script src="js/firebase-config.js"></script>
+    <script src="js/auth.js"></script>
+</body>
+</html>

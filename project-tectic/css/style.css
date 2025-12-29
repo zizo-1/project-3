@@ -1,0 +1,41 @@
+body { background: #000000; 
+    font-family: sans-serif; 
+    display: flex; 
+    justify-content: center; 
+    align-items: center; 
+    height: 100vh; 
+    margin: 0; 
+}
+.login-box { 
+    background: rgba(54, 47, 47, 0.451); 
+    padding: 2rem; 
+    border-radius: 10px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    width: 350px;
+    color: white;
+}
+.field { 
+    margin-bottom: 1rem; 
+}
+.field label { 
+    display: block; 
+    margin-bottom: 5px; 
+    font-weight: bold; 
+}
+.field input, .field select { 
+    width: 100%; 
+    padding: 10px; 
+    border: 1px solid #ddd; 
+    border-radius: 5px; 
+    box-sizing: border-box; 
+}
+.login-btn { 
+    width: 100%; 
+    padding: 12px; 
+    background: #002246;
+    color: white;
+    border: none; 
+    border-radius: 5px; 
+    cursor: pointer; 
+    font-size: 1rem; 
+}
